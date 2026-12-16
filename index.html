@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PiWord Arena — 314 Levels</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    :root {
+      --bg-dark: #120924;
+      --bg-card: #1e103a;
+      --bg-elevated: #2a174f;
+      --pi-purple: #7b3fe4;
+      --pi-purple-light: #9d6bff;
+      --pi-gold: #f5b942;
+      --pi-gold-soft: rgba(245, 185, 66, 0.16);
+      --text-main: #f8f6ff;
+      --text-muted: #b9aed4;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #27134d 0%, var(--bg-dark) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(30, 16, 58, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .pi-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--pi-purple), var(--pi-gold));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #120924;
+      font-size: 1.15rem;
+    }
+
+    .pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill.gold {
+      background: var(--pi-gold-soft);
+      border-color: rgba(245, 185, 66, 0.4);
+      color: var(--pi-gold);
+      font-weight: 700;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--pi-gold);
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg-dark);
+      padding: 5px;
+      border-radius: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--pi-purple);
+      color: #fff;
+    }
+
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .level-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .target-words {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .word-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .letter-slot {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-dark);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      text-transform: uppercase;
+    }
+
+    .letter-slot.revealed {
+      background: linear-gradient(135deg, var(--pi-purple), #5a27b8);
+      border-color: var(--pi-gold);
+      color: var(--pi-gold);
+    }
+
+    .current-word {
+      min-height: 38px;
+      border-radius: 12px;
+      background: var(--bg-dark);
+      border: 1px dashed rgba(245, 185, 66, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--pi-gold);
+      margin-bottom: 12px;
+      font-size: 1.05rem;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      margin: 8px auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(123, 63, 228, 0.25), rgba(18, 9, 36, 0.9));
+      border: 2px solid rgba(245, 185, 66, 0.35);
+      touch-action: none;
+    }
+
+    .wheel-letter {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--pi-purple-light);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .wheel-letter.selected {
+      background: var(--pi-gold);
+      color: #120924;
+      border-color: #fff;
+      transform: scale(1.1);
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #fff;
+      background: var(--pi-purple);
+    }
+
+    .btn.gold {
+      background: linear-gradient(135deg, var(--pi-gold), #e09b16);
+      color: #120924;
+    }
+
+    .btn.secondary {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .toast {
+      text-align: center;
+      font-size: 0.82rem;
+      min-height: 20px;
+      color: var(--pi-gold);
+      font-weight: 700;
+    }
+
+    .list-item {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: var(--bg-dark);
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="brand">
+        <div class="pi-badge">π</div>
+        <div>
+          <div>PiWord Arena</div>
+          <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 500;">314 Levels • Pi Next</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <button class="pill" id="sdkStatusPill" onclick="showInfo('وضعیت اتصال: ' + state.sdkMode)">Sim Mode</button>
+        <button class="pill gold" id="levelPill" onclick="switchTab('map')">Lvl 1/314</button>
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-label">موجودی Pi</div>
+        <div class="stat-value" id="piBalanceText">0.10 π</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">رتبه و XP</div>
+        <div class="stat-value" id="rankText">Pioneer</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">ضریب Combo</div>
+        <div class="stat-value" id="comboText">1.0x</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="game" onclick="switchTab('game')">بازی</button>
+      <button class="tab-btn" data-tab="map" onclick="switchTab('map')">۳۱۴ مرحله</button>
+      <button class="tab-btn" data-tab="wallet" onclick="switchTab('wallet')">کیف پول</button>
+      <button class="tab-btn" data-tab="kit" onclick="switchTab('kit')">دمو و ثبت</button>
+    </div>
+
+    <div class="toast" id="toastBox">انگشت خود را روی حروف بکشید تا کلمه بسازید</div>
+
+    <!-- GAME TAB -->
+    <section id="tab-game" class="panel">
+      <div class="level-header">
+        <span id="chapterLabel">فصل ۱: Genesis Block</span>
+        <span id="foundCounter">پیداشده: ۰ / ۰</span>
+      </div>
+
+      <div class="target-words" id="targetWordsBox"></div>
+      <div class="current-word" id="currentWordBox">---</div>
+
+      <div class="wheel-wrap" id="wheelWrap"></div>
+
+      <div class="actions-row">
+        <button class="btn secondary" onclick="shuffleLetters()">🔀 چرخش</button>
+        <button class="btn" onclick="useHint(false)">💡 راهنما (0.01π)</button>
+        <button class="btn gold" onclick="useHint(true)">🔨 چکش رایگان</button>
+      </div>
+    </section>
+
+    <!-- MAP TAB -->
+    <section id="tab-map" class="panel hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>نقشه ۳۱۴ مرحله</strong>
+        <button class="pill" onclick="jumpToLevel(state.level)">رفتن به مرحله فعلی</button>
+      </div>
+      <div id="mapList" style="max-height: 340px; overflow-y: auto;"></div>
+    </section>
+
+    <!-- WALLET TAB -->
+    <section id="tab-wallet" class="panel hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">موجودی قابل برداشت</div>
+          <div style="font-size:1.3rem; font-weight:900; color:var(--pi-gold);" id="walletBalance">0.1000 Pi</div>
+        </div>
+        <button class="btn gold" onclick="requestWithdraw()">برداشت (Withdraw)</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <button class="btn" onclick="buyLeaguePass()">لیگ روزانه (0.05π)</button>
+        <button class="btn secondary" onclick="claimDailyQuest()">ماموریت روزانه (+0.03π)</button>
+      </div>
+
+      <div style="font-weight:700; font-size:0.85rem; margin-bottom:6px;">تاریخچه تراکنش‌ها</div>
+      <div id="txList" style="max-height: 170px; overflow-y: auto; margin-bottom:10px;"></div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn secondary" style="flex:1;" onclick="sharePiNet()">اشتراک‌گذاری PiNet</button>
+        <button class="btn secondary" style="flex:1;" onclick="showPrivacy()">Privacy Policy</button>
+      </div>
+    </section>
+
+    <!-- DEMO & HACKATHON KIT TAB -->
+    <section id="tab-kit" class="panel hidden">
+      <strong>کیت آماده هکاتون Pi Next</strong>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin:6px 0 10px;">
+        مهلت ارسال: ۵ ژانویه ۲۰۲۷ (۱۶ دی ۱۴۰۵). متن معرفی انگلیسی و سناریوی ویدئوی زیر ۳ دقیقه:
+      </p>
+      <div style="font-weight:700; font-size:0.8rem; margin-bottom:4px;">متن انگلیسی معرفی اپ (App Description):</div>
+      <pre id="enDescBox">PiWord Arena is a mobile-first word puzzle game featuring 314 symbolic Pi-themed levels across 10 chapters, swipe-to-connect controls, rank progression, daily quests, micro-transactions (0.01 Pi hints & 0.05 Pi daily league), reward history, withdrawal flow, and PiNet web sharing.</pre>
+
+      <div style="font-weight:700; font-size:0.8rem; margin:8px 0 4px;">سناریوی ویدئوی دموی زیر ۳ دقیقه:</div>
+      <pre>0:00-0:35 | معرفی بازی PiWord Arena و نماد ۳۱۴ مرحله
+0:35-1:20 | نمایش گیم‌پلی لمسی، Combo، رتبه و ماموریت‌ها
+1:20-1:50 | معرفی مخاطب هدف و ارزش ایجادشده برای کاربران
+1:50-2:30 | نمایش کیف پول، پرداخت خرد، تاریخچه، برداشت و PiNet
+2:30-3:00 | جمع‌بندی و آمادگی برای اکوسیستم Pi Network</pre>
+    </section>
+  </div>
+
+  <script>
+    const BASE_PUZZLES = [
+      { letters: ["P", "I", "N", "E"], words: ["PINE", "PIN", "PIE"] },
+      { letters: ["W", "E", "B", "3"], words: ["WEB", "WEE"] },
+      { letters: ["N", "O", "D", "E"], words: ["NODE", "DONE", "ONE"] },
+      { letters: ["C", "O", "I", "N"], words: ["COIN", "ICON", "CON"] },
+      { letters: ["M", "I", "N", "T"], words: ["MINT", "TIN", "MIT"] },
+      { letters: ["V", "A", "U", "L", "T"], words: ["VAULT", "VALU", "TALL"] },
+      { letters: ["S", "W", "A", "P", "S"], words: ["SWAPS", "SWAP", "PASS", "SPA"] },
+      { letters: ["B", "L", "O", "C", "K"], words: ["BLOCK", "LOCK", "COB"] }
+    ];
+
+    const CHAPTERS = [
+      "Genesis Block", "Pioneer Path", "Node Network", "Smart Vault",
+      "Liquidity Pool", "Zero Gas", "Mobile First", "Global Guild",
+      "Mainnet Gate", "Cosmic Validator"
+    ];
+
+    const RANKS = [
+      { minXp: 0, name: "Newbie" },
+      { minXp: 80, name: "Pioneer" },
+      { minXp: 220, name: "Contributor" },
+      { minXp: 450, name: "Ambassador" },
+      { minXp: 800, name: "Node" },
+      { minXp: 1300, name: "SuperNode" }
+    ];
+
+    const STORAGE_KEY = "piword_arena_314_state_v1";
+
+    function defaultState() {
+      return {
+        level: 1,
+        piBalance: 0.10,
+        xp: 90,
+        combo: 1.0,
+        foundWords: [],
+        revealedCells: [],
+        sdkMode: "Sim Mode",
+        txs: [
+          { id: "init-1", title: "پاداش خوش‌آمدگویی تست", amount: "+0.1000 Pi" }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let wheelOrder = [];
+    let selectedIndices = [];
+    let isDragging = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function getPuzzleForLevel(lvl) {
+      const base = BASE_PUZZLES[(lvl - 1) % BASE_PUZZLES.length];
+      return {
+        level: lvl,
+        chapter: CHAPTERS[Math.floor(((lvl - 1) / 314) * CHAPTERS.length)] || CHAPTERS[CHAPTERS.length - 1],
+        letters: [...base.letters],
+        words: [...base.words]
+      };
+    }
+
+    function getRankName(xp) {
+      let current = RANKS[0].name;
+      for (const r of RANKS) {
+        if (xp >= r.minXp) current = r.name;
+      }
+      return current;
+    }
+
+    function setToast(msg) {
+      document.getElementById("toastBox").textContent = msg;
+    }
+
+    function showInfo(msg) {
+      setToast(msg);
+    }
+
+    function addTx(title, amount) {
+      state.txs.unshift({ id: Date.now() + "-" + Math.random(), title, amount });
+      state.txs = state.txs.slice(0, 25);
+      saveState();
+      renderWallet();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      ["game", "map", "wallet", "kit"].forEach(name => {
+        document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
+      });
+      if (tabName === "map") renderMap();
+      if (tabName === "wallet") renderWallet();
+    }
+
+    function setupLevel(lvl) {
+      state.level = Math.min(314, Math.max(1, lvl));
+      state.foundWords = [];
+      state.revealedCells = [];
+      selectedIndices = [];
+      const p = getPuzzleForLevel(state.level);
+      wheelOrder = [...p.letters];
+      saveState();
+      renderAll();
+    }
+
+    function jumpToLevel(lvl) {
+      setupLevel(lvl);
+      switchTab("game");
+      setToast("وارد مرحله " + lvl + " از ۳۱۴ شدید");
+    }
+
+    function shuffleLetters() {
+      for (let i = wheelOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [wheelOrder[i], wheelOrder[j]] = [wheelOrder[j], wheelOrder[i]];
+      }
+      selectedIndices = [];
+      renderWheel();
+      renderCurrentWord();
+      setToast("حروف چرخیدند");
+    }
+
+    function renderWheel() {
+      const wrap = document.getElementById("wheelWrap");
+      wrap.innerHTML = "";
+      const cx = 115, cy = 115, radius = 78;
+      wheelOrder.forEach((ch, idx) => {
+        const angle = (idx / wheelOrder.length) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(angle) * radius;
+        const y = cy + Math.sin(angle) * radius;
+        const el = document.createElement("div");
+        el.className = "wheel-letter" + (selectedIndices.includes(idx) ? " selected" : "");
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        el.textContent = ch;
+        el.dataset.idx = idx;
+
+        el.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          isDragging = true;
+          selectedIndices = [idx];
+          renderWheel();
+          renderCurrentWord();
+        });
+        wrap.appendChild(el);
+      });
+    }
+
+    document.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      if (!target || !target.classList.contains("wheel-letter")) return;
+      const idx = Number(target.dataset.idx);
+      if (Number.isNaN(idx)) return;
+      if (selectedIndices.length >= 2 && selectedIndices[selectedIndices.length - 2] === idx) {
+        selectedIndices.pop();
+        renderWheel();
+        renderCurrentWord();
+      } else if (!selectedIndices.includes(idx)) {
+        selectedIndices.push(idx);
+        renderWheel();
+        renderCurrentWord();
+      }
+    });
+
+    document.addEventListener("pointerup", () => {
+      if (!isDragging) return;
+      isDragging = false;
+      submitCurrentWord();
+    });
+
+    function renderCurrentWord() {
+      const word = selectedIndices.map(i => wheelOrder[i]).join("");
+      document.getElementById("currentWordBox").textContent = word || "---";
+    }
+
+    function submitCurrentWord() {
+      const word = selectedIndices.map(i => wheelOrder[i]).join("");
+      selectedIndices = [];
+      renderWheel();
+      renderCurrentWord();
+
+      if (!word || word.length < 3) return;
+      const p = getPuzzleForLevel(state.level);
+
+      if (p.words.includes(word) && !state.foundWords.includes(word)) {
+        state.foundWords.push(word);
+        state.combo = Math.min(2.5, Number((state.combo + 0.2).toFixed(1)));
+        const gainedXp = Math.round(15 * state.combo);
+        state.xp += gainedXp;
+        setToast("آفرین! +" + gainedXp + " XP (Combo " + state.combo + "x)");
+
+        if (state.foundWords.length === p.words.length) {
+          state.piBalance = Number((state.piBalance + 0.01).toFixed(4));
+          addTx("پاداش تکمیل مرحله " + state.level, "+0.0100 Pi");
+          setTimeout(() => {
+            if (state.level < 314) {
+              setupLevel(state.level + 1);
+              setToast("مرحله تکمیل شد! رفتید به مرحله " + state.level);
+            } else {
+              setToast("تبریک! هر ۳۱۴ مرحله را کامل کردید!");
+            }
+          }, 550);
+        }
+        saveState();
+        renderAll();
+      } else if (state.foundWords.includes(word)) {
+        setToast("این کلمه قبلاً پیدا شده است");
+      } else {
+        state.combo = 1.0;
+        saveState();
+        renderStats();
+        setToast("کلمه در جدول این مرحله نیست");
+      }
+    }
+
+    function useHint(isFreeHammer) {
+      if (!isFreeHammer) {
+        if (state.piBalance < 0.01) {
+          setToast("موجودی Pi کافی نیست (حداقل 0.01 Pi)");
+          return;
+        }
+        state.piBalance = Number((state.piBalance - 0.01).toFixed(4));
+        addTx("خرید راهنمای مرحله " + state.level, "-0.0100 Pi");
+      } else {
+        addTx("استفاده از چکش رایگان", "0.0000 Pi");
+      }
+
+      const p = getPuzzleForLevel(state.level);
+      const totalChars = p.words.join("").length;
+      for (let i = 0; i < totalChars; i++) {
+        if (!state.revealedCells.includes(i)) {
+          state.revealedCells.push(i);
+          break;
+        }
+      }
+      saveState();
+      renderAll();
+      setToast("یک حرف راهنما باز شد");
+    }
+
+    function buyLeaguePass() {
+      if (state.piBalance < 0.05) {
+        setToast("برای ورود به لیگ روزانه 0.05 Pi نیاز است");
+        return;
+      }
+      state.piBalance = Number((state.piBalance - 0.05).toFixed(4));
+      state.xp += 35;
+      addTx("ورود به لیگ روزانه PiWord", "-0.0500 Pi");
+      saveState();
+      renderStats();
+      setToast("ثبت‌نام لیگ روزانه انجام شد (+35 XP)");
+    }
+
+    function claimDailyQuest() {
+      state.piBalance = Number((state.piBalance + 0.03).toFixed(4));
+      state.xp += 20;
+      addTx("پاداش ماموریت روزانه", "+0.0300 Pi");
+      saveState();
+      renderStats();
+      setToast("+0.03 Pi و +20 XP به حساب شما اضافه شد");
+    }
+
+    function requestWithdraw() {
+      if (state.piBalance < 0.10) {
+        setToast("حداقل موجودی قابل برداشت 0.10 Pi است");
+        return;
+      }
+      const amt = state.piBalance.toFixed(4);
+      state.piBalance = 0;
+      addTx("درخواست برداشت جایزه (Testnet)", "-" + amt + " Pi");
+      saveState();
+      renderStats();
+      setToast("درخواست برداشت " + amt + " Pi ثبت شد");
+    }
+
+    function sharePiNet() {
+      const url = window.location.href;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      setToast("لینک اشتراک‌گذاری PiNet آماده شد");
+    }
+
+    function showPrivacy() {
+      setToast("Privacy Policy: داده‌های مرحله و امتیاز فقط در حافظه محلی ذخیره می‌شوند.");
+    }
+
+    function renderTargetWords() {
+      const p = getPuzzleForLevel(state.level);
+      const box = document.getElementById("targetWordsBox");
+      box.innerHTML = "";
+      let flatIndex = 0;
+      p.words.forEach(w => {
+        const row = document.createElement("div");
+        row.className = "word-row";
+        const isWordFound = state.foundWords.includes(w);
+        for (let i = 0; i < w.length; i++) {
+          const idx = flatIndex++;
+          const slot = document.createElement("div");
+          const showChar = isWordFound || state.revealedCells.includes(idx);
+          slot.className = "letter-slot" + (showChar ? " revealed" : "");
+          slot.textContent = showChar ? w[i] : "";
+          row.appendChild(slot);
+        }
+        box.appendChild(row);
+      });
+      document.getElementById("foundCounter").textContent =
+        "پیداشده: " + state.foundWords.length + " / " + p.words.length;
+    }
+
+    function renderMap() {
+      const list = document.getElementById("mapList");
+      list.innerHTML = "";
+      const sampleLevels = [1, 2, 5, 10, 25, 50, 100, 150, 200, 250, 300, 314];
+      sampleLevels.forEach(lvl => {
+        const p = getPuzzleForLevel(lvl);
+        const item = document.createElement("div");
+        item.className = "list-item";
+        item.innerHTML = `
+          <div>
+            <strong>مرحله ${lvl} از ۳۱۴</strong>
+            <div style="font-size:0.72rem; color:var(--text-muted);">${p.chapter}</div>
+          </div>
+          <button class="btn" style="padding:6px 12px;" onclick="jumpToLevel(${lvl})">بازی</button>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function renderWallet() {
+      document.getElementById("walletBalance").textContent = state.piBalance.toFixed(4) + " Pi";
+      const txList = document.getElementById("txList");
+      txList.innerHTML = "";
+      state.txs.forEach(t => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `<span>${t.title}</span><strong style="color:var(--pi-gold);">${t.amount}</strong>`;
+        txList.appendChild(row);
+      });
+    }
+
+    function renderStats() {
+      document.getElementById("piBalanceText").textContent = state.piBalance.toFixed(2) + " π";
+      document.getElementById("rankText").textContent = getRankName(state.xp);
+      document.getElementById("comboText").textContent = state.combo.toFixed(1) + "x";
+      document.getElementById("levelPill").textContent = "Lvl " + state.level + "/314";
+      document.getElementById("sdkStatusPill").textContent = state.sdkMode;
+      const p = getPuzzleForLevel(state.level);
+      document.getElementById("chapterLabel").textContent = "مرحله " + state.level + " • " + p.chapter;
+    }
+
+    function renderAll() {
+      renderStats();
+      renderTargetWords();
+      renderWheel();
+      renderCurrentWord();
+      renderWallet();
+    }
+
+    (function initPi() {
+      if (window.Pi && typeof window.Pi.init === "function") {
+        try {
+          window.Pi.init({ version: "2.0", sandbox: true });
+          state.sdkMode = "Pi SDK Ready";
+        } catch {
+          state.sdkMode = "Sim Mode";
+        }
+      }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
